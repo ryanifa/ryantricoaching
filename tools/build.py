@@ -190,6 +190,41 @@ def links_rij(links):
     return '<p class="links-rij">' + ''.join(f'<a href="{e(h)}">{e(t)}</a>' for h, t in links) + '</p>'
 
 
+MAANDEN = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december']
+
+
+def maand_tekst(iso):
+    """'2026-11-28' of '2026-11' → 'november 2026'."""
+    parts = (iso or '').split('-')
+    return f'{MAANDEN[int(parts[1]) - 1]} {parts[0]}' if len(parts) >= 2 else (iso or '')
+
+
+def zichtbare_reviews():
+    """Zelfde regels als visibleReviews() in store.js: niet verborgen, met naam en tekst, nieuwste eerst."""
+    lijst = [r for r in DATA.get('reviews', []) if not r.get('hidden') and r.get('tekst', '').strip() and r.get('naam', '').strip()]
+    return sorted(lijst, key=lambda r: r.get('datum', ''), reverse=True)
+
+
+def uitgelichte_reviews(max_n=3):
+    """Zelfde regels als featuredReviews(): de aangevinkte, anders de nieuwste; hooguit drie."""
+    lijst = zichtbare_reviews()
+    uit = [r for r in lijst if r.get('uitgelicht')]
+    return (uit or lijst)[:max_n]
+
+
+def review_card(r):
+    """Zelfde opbouw als reviewCard() in site.js, zodat de ervaringen ook zonder JavaScript in de pagina staan."""
+    wie = ' · '.join(x for x in [r.get('afstand', ''), maand_tekst(r.get('datum', ''))] if x)
+    return (f'<article class="card review"><blockquote>{e(r["tekst"])}</blockquote><div class="review-who">'
+            f'<div class="avatar" aria-hidden="true">{e(r["naam"][0].upper())}</div><div><strong>{e(r["naam"])}</strong><span>{e(wie)}</span></div></div></article>')
+
+
+def reviews_grid(lijst, cols):
+    cards = ''.join(review_card(r) for r in lijst)
+    # (grid, attribuut voor de lege-kaart): met ervaringen is de kaart "nog geen ervaringen" verborgen
+    return f'<div class="grid grid-{cols}" id="reviews"{"" if lijst else " hidden"}>{cards}</div>', ' hidden' if lijst else ''
+
+
 def page_head(kicker, h1, lede):
     return f'''    <div class="wrap page-head">
       <div class="kicker">{e(kicker)}</div>
@@ -354,6 +389,7 @@ def build_index():
     results = ''.join(f'<div class="result"><span class="val">{e(r["waarde"])}</span><span class="lbl">{e(r["label"])}</span>{maand(r["datum"])}</div>' for r in DATA['resultaten'])
     steps = ''.join(f'<li class="step"><div class="n" aria-hidden="true">{s["stap"]}</div><h3>{e(s["titel"])}</h3><p>{e(s["tekst"])}</p></li>' for s in DATA['werkwijze'][:4])
     plaatsen = [x.strip() for x in _re.split(r'[,;\n]', DATA['info'].get('plaatsen', '')) if x.strip()]
+    home_reviews, home_leeg = reviews_grid(uitgelichte_reviews(), 3)
     body = f'''    <section class="hero" aria-labelledby="hero-title">
       <div class="wrap hero-grid">
         <div class="hero-inner">
@@ -446,8 +482,8 @@ def build_index():
         <div class="section-head">
           <h2 id="rev-title">Ervaringen</h2>
         </div>
-        <div class="grid grid-3" id="reviews" hidden></div>
-        <div class="card empty" id="reviews-leeg"><p>De eerste ervaringen van atleten verschijnen hier binnenkort. Wil je weten hoe ik werk? Vraag het me gewoon.</p><a class="btn btn-ghost btn-sm" href="contact.html">Neem contact op</a></div>
+        {home_reviews}
+        <div class="card empty" id="reviews-leeg"{home_leeg}><p>De eerste ervaringen van atleten verschijnen hier binnenkort. Wil je weten hoe ik werk? Vraag het me gewoon.</p><a class="btn btn-ghost btn-sm" href="contact.html">Neem contact op</a></div>
       </div>
     </section>
 
@@ -797,16 +833,17 @@ def build_werkwijze():
 
 # ----------------------------------------------------------------- ervaringen
 def build_ervaringen():
-    body = page_head('Ervaringen', 'Wat atleten zeggen', 'Ik ben net begonnen, dus deze pagina is nog kort. Elke ervaring hier is met naam en toestemming geplaatst.') + '''
+    grid, leeg = reviews_grid(zichtbare_reviews(), 2)
+    body = page_head('Ervaringen', 'Wat atleten zeggen', 'Ik ben net begonnen, dus deze pagina is nog kort. Elke ervaring hier is met naam en toestemming geplaatst.') + f'''
     <section class="section" aria-labelledby="rev-title" style="padding-top:8px">
       <div class="wrap">
         <h2 id="rev-title" class="visually-hidden">Ervaringen</h2>
-        <div class="grid grid-2" id="reviews" hidden></div>
-        <div class="card empty" id="reviews-leeg"><p>De eerste ervaringen verschijnen hier binnenkort. Tot die tijd: bel me gerust, dan vertel ik je eerlijk hoe ik werk en voor wie het wel en niet geschikt is.</p><a class="btn btn-ghost btn-sm" href="contact.html">Neem contact op</a></div>
-        <p class="results-note"><a href="zwemanalyse.html">Zelf een zwemanalyse boeken →</a> Of lees hoe <a href="race.html">begeleiding naar je race</a> werkt en wat de andere <a href="diensten.html">diensten</a> inhouden.</p>
+        {grid}
+        <div class="card empty" id="reviews-leeg"{leeg}><p>De eerste ervaringen verschijnen hier binnenkort. Tot die tijd: bel me gerust, dan vertel ik je eerlijk hoe ik werk en voor wie het wel en niet geschikt is.</p><a class="btn btn-ghost btn-sm" href="contact.html">Neem contact op</a></div>
+        {links_rij([('zwemanalyse.html', 'Zelf een zwemanalyse boeken →'), ('race.html', 'Begeleiding naar je race'), ('diensten.html#schemas', "Trainingsschema's"), ('diensten.html', 'Alle diensten')])}
       </div>
     </section>
-''' + cta_band('Zelf de eerste zijn?', 'Ik werk met een klein aantal atleten, zodat ik iedereen echt kan volgen. Plan een gratis kennismaking.')
+''' + cta_band('Ook zo trainen?', 'Ik werk met een klein aantal atleten, zodat ik iedereen echt kan volgen. Plan een gratis kennismaking.')
     write('ervaringen.html', head('ervaringen', 'Ervaringen van atleten | Ryan Triathlon Coaching', 'Wat atleten zeggen over triathlon-coach Ryan Douglas uit Rotterdam: zwemanalyse, trainingsschema\'s en begeleiding naar hun eerste triathlon.', 'ervaringen.html') + body + footer())
 
 
