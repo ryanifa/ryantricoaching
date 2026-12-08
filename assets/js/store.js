@@ -3,8 +3,8 @@
    dan de live Gist, met een lokale cache en het meegeleverde data/site.json als
    terugval zodat de pagina altijd iets toont, ook offline. */
 
-import { CONFIG } from './config.js?v=2026.12.08-4';
-import { readGist, readGistRaw } from './gist.js?v=2026.12.08-4';
+import { CONFIG } from './config.js?v=2026.12.08-5';
+import { readGist, readGistRaw } from './gist.js?v=2026.12.08-5';
 
 const KEYS = {
   cache: 'rtc.cache',
@@ -97,7 +97,7 @@ export async function loadForVisitors(render) {
 /* ------------------------------------------------------------- het model */
 
 export const DIENST_ICONS = ['zwem', 'fiets', 'loop'];
-export const AFSTANDEN = ['1/8 triathlon', '1/4 triathlon', '1/2 triathlon', 'Hele triathlon', '5 km', '10 km', 'Halve marathon', 'Marathon', 'Zwemanalyse', 'Anders'];
+export const AFSTANDEN = ['1/8 triathlon', '1/4 triathlon', '1/2 triathlon', 'Hele triathlon', '5 km', '10 km', 'Halve marathon', 'Marathon', 'Loopschema', 'Loopschema en raceplanning', 'Zwemanalyse', 'Anders'];
 /** Categorieën van de wedstrijdenlijst, in de volgorde waarin de site ze toont. */
 export const WEDSTRIJD_CATEGORIEEN = [
   ['hele', 'Hele triathlon'],
