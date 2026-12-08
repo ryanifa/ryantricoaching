@@ -216,7 +216,7 @@
 
 /* ------------------------------------------------------------- reviews */
 .review { display: grid; gap: 14px; align-content: start; }
-.review blockquote { margin: 0; font-size: 1.05rem; }
+.review blockquote { margin: 0; font-size: 1.05rem; white-space: pre-line; }
 .review blockquote::before { content: '“'; font-family: var(--font-head); font-size: 2.6rem; line-height: 0; color: var(--green); vertical-align: -0.4em; margin-right: 4px; }
 .review-who { display: flex; align-items: center; gap: 12px; }
 .review-who .avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--mint); color: var(--green-deep); display: grid; place-items: center; font: 700 1rem var(--font-head); }
