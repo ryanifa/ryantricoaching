@@ -834,7 +834,7 @@ def build_werkwijze():
 # ----------------------------------------------------------------- ervaringen
 def build_ervaringen():
     grid, leeg = reviews_grid(zichtbare_reviews(), 2)
-    body = page_head('Ervaringen', 'Wat atleten zeggen', 'Ik ben net begonnen, dus deze pagina is nog kort. Elke ervaring hier is met naam en toestemming geplaatst.') + f'''
+    body = page_head('Ervaringen', 'Wat atleten zeggen', 'Elke ervaring hier is met naam en toestemming geplaatst.') + f'''
     <section class="section" aria-labelledby="rev-title" style="padding-top:8px">
       <div class="wrap">
         <h2 id="rev-title" class="visually-hidden">Ervaringen</h2>
